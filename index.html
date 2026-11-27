@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Банковское приложение — три концепта</title>
+<style>
+  :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#171a28;background:#eeedf1;font-synthesis:none;-webkit-font-smoothing:antialiased}
+  *{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #8678ed;outline-offset:3px}button{border:0}svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .workspace{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+  .concept-bar{width:min(100%,410px);display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #dedce5;border-radius:15px;padding:5px;box-shadow:0 4px 18px #26223609}
+  .concept-bar button{flex:1;min-height:36px;background:transparent;border-radius:10px;color:#777587;font-size:12px;font-weight:650;white-space:nowrap}
+  .concept-bar button[aria-pressed="true"]{background:#252537;color:white}.concept-bar .number{opacity:.55;margin-right:5px}
+  .device{position:relative;width:410px;max-width:100%;height:min(850px,calc(100dvh - 100px));min-height:600px;background:#14151a;border:8px solid #202027;border-radius:48px;overflow:hidden;box-shadow:0 25px 65px #2d2c3a25,0 3px 9px #2d2c3a1a}
+  .screen{--accent:#7063d7;--accent-soft:#eceafb;--background:#f6f6f8;--panel:#fff;--ink:#191b2a;--muted:#858696;--line:#edecf0;--transaction:#f0eff8;height:100%;position:relative;display:flex;flex-direction:column;overflow:hidden;background:var(--background);color:var(--ink)}
+  .status{height:46px;flex:0 0 46px;display:flex;justify-content:space-between;align-items:center;padding:11px 24px 0;font-size:14px;font-weight:700;letter-spacing:-.3px;position:relative;z-index:2}
+  .status:after{content:"";position:absolute;top:9px;left:50%;transform:translateX(-50%);width:98px;height:26px;border-radius:20px;background:#17171b}
+  .status-icons{display:flex;gap:5px;align-items:center}.status-icons svg{width:15px;height:15px;stroke-width:2.2}.status-icons .battery{width:24px}
+  .scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+  .view{padding:12px 20px 28px}.home{display:flex;flex-direction:column;gap:23px}.view[hidden]{display:none}
+  .header{display:flex;align-items:center;justify-content:space-between;gap:12px}.hello{display:flex;align-items:center;gap:11px}.avatar{height:42px;width:42px;border-radius:50%;background:#ddd9f5;color:#5c50b2;display:grid;place-items:center;font-weight:700;font-size:15px}.greeting{display:flex;flex-direction:column;gap:2px}.greeting small{color:var(--muted);font-size:12px}.greeting strong{font-size:17px;letter-spacing:-.4px}.circle-button{height:40px;width:40px;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--ink)}.circle-button svg{width:19px;height:19px}
+  .overview{position:relative;overflow:hidden;padding:2px 1px 0}.overview-label{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px;font-weight:550}.visibility{height:28px;width:28px;display:grid;place-items:center;background:transparent;color:inherit;border-radius:50%;padding:0}.visibility svg{height:17px;width:17px}.amount{display:flex;align-items:baseline;gap:6px;margin:5px 0 0;white-space:nowrap;font-size:34px;line-height:1.1;font-weight:720;letter-spacing:-1.7px}.amount .currency{font-size:27px;font-weight:550}.overview-hint{font-size:12px;color:var(--muted);margin-top:8px}.card-chip{display:none}
+  .quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.quick-button{display:flex;align-items:center;flex-direction:column;gap:8px;background:none;color:var(--ink);padding:0;min-width:0}.quick-icon{height:52px;width:52px;display:grid;place-items:center;border-radius:18px;background:var(--accent-soft);color:var(--accent)}.quick-icon svg{width:22px;height:22px}.quick-label{font-size:11px;font-weight:600;white-space:nowrap}
+  .section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px}.section-head h2{font-size:18px;letter-spacing:-.45px;margin:0}.text-button{background:none;color:var(--accent);font-size:13px;font-weight:650;padding:5px 0}.list{border-radius:21px;background:var(--panel);overflow:hidden}.list-row{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:14px;background:transparent;color:var(--ink);min-height:69px}.list-row+.list-row{border-top:1px solid var(--line)}.list-row:active,.quick-button:active{opacity:.7}.list-icon{height:40px;width:40px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:0 0 auto}.list-icon svg{height:20px;width:20px}.list-icon.mint{background:#eaf4f0;color:#48927b}.list-icon.peach{background:#faf0e8;color:#c4875b}.list-icon.blue{background:#edf2f8;color:#6f8eb4}.row-copy{min-width:0;flex:1}.row-title{font-size:13px;font-weight:660;letter-spacing:-.15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row-subtitle{margin-top:4px;color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row-amount{font-size:13px;font-weight:680;white-space:nowrap;letter-spacing:-.25px}.row-amount.incoming{color:#3c9774}.chevron{height:15px;width:15px;color:#b1b0bb;flex:0 0 auto}
+  .bottom-nav{position:relative;flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);padding:9px 12px calc(17px + env(safe-area-inset-bottom,0px));background:var(--panel);background:color-mix(in srgb,var(--panel) 92%,transparent);border-top:1px solid var(--line);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}.bottom-nav:after{content:"";position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:112px;height:4px;background:#171717;border-radius:4px}.nav-item{display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;background:transparent;color:#9a9aa5;font-size:10px;font-weight:600;padding:0}.nav-item svg{height:21px;width:21px}.nav-item[aria-current="page"]{color:var(--accent)}
+  .secondary-heading{font-size:27px;letter-spacing:-.9px;margin:3px 0 7px}.secondary-caption{font-size:13px;line-height:1.5;color:var(--muted);margin:0 0 21px}.secondary-group{margin-top:24px}.demo-note{font-size:12px;line-height:1.5;color:var(--muted);margin:19px 2px 0}.secondary-list .list-row{min-height:76px}
+  .scrim{position:absolute;inset:0;z-index:8;background:#14132577;display:flex;align-items:flex-end;opacity:1}.scrim[hidden]{display:none}.sheet{background:#fff;color:#1b1d2b;width:100%;border-radius:26px 26px 0 0;padding:8px 20px calc(25px + env(safe-area-inset-bottom,0px));max-height:88%;overflow:auto;box-shadow:0 -10px 50px #0e0b221a}.grabber{width:34px;height:4px;margin:1px auto 17px;border-radius:9px;background:#d4d3db}.sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.sheet h2{font-size:22px;letter-spacing:-.5px;margin:0}.sheet-close{height:32px;width:32px;display:grid;place-items:center;border-radius:50%;background:#f0f0f3;color:#62636d;flex:0 0 auto}.sheet-close svg{width:17px;height:17px}.sheet-copy{font-size:13px;color:#828390;line-height:1.5;margin:8px 0 20px}.field{display:block;margin:15px 0}.field span{display:block;font-size:12px;font-weight:650;margin:0 0 7px}.field input{height:52px;width:100%;border:1px solid #e5e4ea;border-radius:13px;background:#f8f8fa;padding:0 14px;color:#171a28;outline-offset:1px}.field input::placeholder{color:#a8a8b3}.error{font-size:12px;color:#c3484e;min-height:17px;margin:2px 0 7px}.primary,.secondary{display:block;width:100%;min-height:50px;border-radius:14px;font-size:14px;font-weight:700}.primary{background:var(--accent);color:white}.secondary{background:#f0eff4;color:#333342;margin-top:8px}.detail{margin:17px 0;background:#f7f7f9;border-radius:15px;padding:3px 14px}.detail-row{display:flex;justify-content:space-between;gap:12px;padding:13px 0;font-size:13px}.detail-row+.detail-row{border-top:1px solid #e9e9ee}.detail-row span:first-child{color:#858591}.detail-row strong{text-align:right}.success-mark{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#e7f6ed;color:#3b9e68;margin:4px 0 16px}.toast{position:absolute;z-index:10;left:50%;bottom:83px;transform:translateX(-50%);background:#22232c;color:#fff;padding:10px 15px;border-radius:12px;white-space:nowrap;font-size:12px;box-shadow:0 5px 20px #17171c30}.toast[hidden]{display:none}
+  /* Direction 1: balance first, quiet sections. */
+  .screen[data-concept="balance"] .home-header{order:0}.screen[data-concept="balance"] .overview{order:1}.screen[data-concept="balance"] .quick{order:2}.screen[data-concept="balance"] .products{order:3}.screen[data-concept="balance"] .activity{order:4}
+  /* Direction 2: card first, with the products immediately underneath. */
+  .screen[data-concept="card"]{--accent:#3f5e9d;--accent-soft:#e9eef9;--background:#f2f4f7;--panel:#fff;--ink:#19243a;--muted:#7d8796;--line:#edf0f3}
+  .screen[data-concept="card"] .home{gap:18px}.screen[data-concept="card"] .home-header{order:0}.screen[data-concept="card"] .overview{order:1;background:#233652;color:#fff;border-radius:23px;padding:21px 20px 20px;min-height:147px}.screen[data-concept="card"] .overview:after{content:"";position:absolute;right:-23px;top:-38px;width:145px;height:145px;border:1px solid #ffffff25;border-radius:50%;box-shadow:0 0 0 22px #ffffff09,0 0 0 44px #ffffff06;pointer-events:none}.screen[data-concept="card"] .overview-label,.screen[data-concept="card"] .overview-hint{color:#c4d1e3}.screen[data-concept="card"] .amount{font-size:30px;position:relative;z-index:1}.screen[data-concept="card"] .card-chip{display:block;position:absolute;right:21px;bottom:18px;color:#c4d1e3;font-size:12px;letter-spacing:1px}.screen[data-concept="card"] .products{order:2}.screen[data-concept="card"] .quick{order:3}.screen[data-concept="card"] .activity{order:4}.screen[data-concept="card"] .quick-icon{height:44px;width:100%;border-radius:14px}.screen[data-concept="card"] .quick{gap:7px}.screen[data-concept="card"] .quick-label{font-size:10px}.screen[data-concept="card"] .avatar{background:#dbe8e7;color:#367c79}
+  /* Direction 3: activity first, with a compact overview. */
+  .screen[data-concept="activity"]{--accent:#326e5c;--accent-soft:#e3f0e9;--background:#f8f8f3;--panel:#fff;--ink:#192822;--muted:#858d87;--line:#ebefea}
+  .screen[data-concept="activity"] .home{gap:18px}.screen[data-concept="activity"] .home-header{order:0}.screen[data-concept="activity"] .overview{order:1;background:#e5f0e7;padding:17px;border-radius:19px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px}.screen[data-concept="activity"] .overview-label{color:#647d6b}.screen[data-concept="activity"] .amount{font-size:24px;letter-spacing:-1px;margin:0}.screen[data-concept="activity"] .amount .currency{font-size:20px}.screen[data-concept="activity"] .overview-hint{width:100%;margin:0;color:#73897a}.screen[data-concept="activity"] .activity{order:2}.screen[data-concept="activity"] .quick{order:3}.screen[data-concept="activity"] .products{order:4}.screen[data-concept="activity"] .activity .list{background:transparent}.screen[data-concept="activity"] .activity .list-row{padding:13px 0}.screen[data-concept="activity"] .activity .list-row+.list-row{border-top:1px solid #e5e9e3}.screen[data-concept="activity"] .avatar{background:#dcecdf;color:#326e5c}
+  @media(max-width:520px){body{background:#eeedf1}.workspace{padding:8px 0 0;gap:8px;justify-content:flex-start}.concept-bar{width:calc(100% - 24px);max-width:430px}.device{width:100%;height:calc(100dvh - 60px);min-height:0;border:0;border-radius:0;box-shadow:none}.status{padding-top:7px}.bottom-nav{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}}
+  @media(max-width:350px){.view{padding-left:16px;padding-right:16px}.amount{font-size:29px}.quick-label{font-size:10px}.concept-bar button{font-size:11px}.row-amount{font-size:12px}}
+  @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.7-6 10-6 10 6 10 6-3.7 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.7"/></symbol>
+ <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.5 6.1A10.8 10.8 0 0 1 12 6c6.3 0 10 6 10 6a16 16 0 0 1-3 3.3M6.3 6.5A16.2 16.2 0 0 0 2 12s3.7 6 10 6a11.8 11.8 0 0 0 3.3-.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+ <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-2 7-2 9h16c0-2-2-2-2-9ZM10 20h4"/></symbol>
+ <symbol id="i-transfer" viewBox="0 0 24 24"><path d="M5 8h14m0 0-4-4m4 4-4 4M19 16H5m0 0 4-4m-4 4 4 4"/></symbol>
+ <symbol id="i-pay" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3Z"/><path d="M9 8h6M9 12h6"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+ <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h6M9 16h6"/></symbol>
+ <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h3"/></symbol>
+ <symbol id="i-save" viewBox="0 0 24 24"><path d="M4 10c0-3.3 3-6 7-6 3.7 0 6.4 2.1 7 5h2v5h-2l-1 3h-2v3h-3v-2H9v2H6v-4c-1.3-1.4-2-3.4-2-6Z"/><path d="M8 4 7 2M14 9h.01"/></symbol>
+ <symbol id="i-shopping" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8ZM9 9V7a3 3 0 0 1 6 0v2"/></symbol>
+ <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M4 7h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V7ZM17 9h2a2 2 0 0 1 0 4h-2M3 21h16"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v13m-5-5 5 5 5-5M5 21h14"/></symbol>
+ <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3V10ZM9 20v-6h6v6"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+ <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+</svg>
+<div class="workspace">
+  <nav class="concept-bar" aria-label="Выбор концепта">
+    <button type="button" data-concept-button="balance" aria-pressed="true"><span class="number">01</span>Баланс</button>
+    <button type="button" data-concept-button="card" aria-pressed="false"><span class="number">02</span>Карта</button>
+    <button type="button" data-concept-button="activity" aria-pressed="false"><span class="number">03</span>Операции</button>
+  </nav>
+  <div class="device">
+    <div class="screen" id="screen" data-concept="balance">
+      <div class="status" aria-hidden="true"><span>9:41</span><div class="status-icons"><svg viewBox="0 0 20 20"><path d="M2 15h2v-3H2zm5 0h2V9H7zm5 0h2V6h-2zm5 0h2V3h-2z" fill="currentColor" stroke="none"/></svg><svg viewBox="0 0 20 20"><path d="M2 7c4.5-4 11.5-4 16 0M5 10c3-2.5 7-2.5 10 0M8 13c1.2-1 2.8-1 4 0M10 16h.01"/></svg><svg class="battery" viewBox="0 0 26 14"><rect x="1" y="2" width="20" height="10" rx="2.5"/><path d="M23 5v4"/><rect x="3" y="4" width="15" height="6" rx="1" fill="currentColor" stroke="none"/></svg></div></div>
+      <div class="scroll" id="scroll">
+        <main class="view home" id="home-view">
+          <header class="header home-header"><div class="hello"><div class="avatar" aria-hidden="true">А</div><div class="greeting"><small>Здравствуйте</small><strong>Алексей</strong></div></div><button class="circle-button" type="button" data-action="notifications" aria-label="Уведомления"><svg><use href="#i-bell"/></svg></button></header>
+          <section class="overview" aria-label="Общий баланс"><div class="overview-label">Общий баланс <button class="visibility" type="button" data-action="visibility" aria-label="Скрыть суммы"><svg><use href="#i-eye"/></svg></button></div><div class="amount"><span data-amount="total"></span><span class="currency">₽</span></div><div class="overview-hint">Карты и счета</div><div class="card-chip">•• 8248</div></section>
+          <section class="quick" aria-label="Быстрые действия">
+            <button class="quick-button" type="button" data-action="transfer"><span class="quick-icon"><svg><use href="#i-transfer"/></svg></span><span class="quick-label">Перевести</span></button>
+            <button class="quick-button" type="button" data-action="pay"><span class="quick-icon"><svg><use href="#i-pay"/></svg></span><span class="quick-label">Оплатить</span></button>
+            <button class="quick-button" type="button" data-action="topup"><span class="quick-icon"><svg><use href="#i-plus"/></svg></span><span class="quick-label">Пополнить</span></button>
+            <button class="quick-button" type="button" data-action="details"><span class="quick-icon"><svg><use href="#i-doc"/></svg></span><span class="quick-label">Реквизиты</span></button>
+          </section>
+          <section class="products"><div class="section-head"><h2>Мои продукты</h2></div><div class="list">
+            <button class="list-row" type="button" data-action="account-card"><span class="list-icon"><svg><use href="#i-card"/></svg></span><span class="row-copy"><span class="row-title">Дебетовая карта</span><span class="row-subtitle" style="display:block">•• 8248</span></span><span class="row-amount" data-amount="card"></span><svg class="chevron"><use href="#i-right"/></svg></button>
+            <button class="list-row" type="button" data-action="account-savings"><span class="list-icon mint"><svg><use href="#i-save"/></svg></span><span class="row-copy"><span class="row-title">Накопительный счёт</span><span class="row-subtitle" style="display:block">•• 7012</span></span><span class="row-amount" data-amount="savings"></span><svg class="chevron"><use href="#i-right"/></svg></button>
+          </div></section>
+          <section class="activity"><div class="section-head"><h2>Операции</h2><button class="text-button" type="button" data-view="history">Все</button></div><div class="list" id="home-history"></div></section>
+        </main>
+        <main class="view" id="payments-view" hidden><h1 class="secondary-heading">Платежи</h1><p class="secondary-caption">Быстрые действия с вашими деньгами</p><div class="list secondary-list"><button class="list-row" type="button" data-action="transfer"><span class="list-icon"><svg><use href="#i-transfer"/></svg></span><span class="row-copy"><span class="row-title">Перевести</span><span class="row-subtitle" style="display:block">Другому человеку</span></span><svg class="chevron"><use href="#i-right"/></svg></button><button class="list-row" type="button" data-action="pay"><span class="list-icon mint"><svg><use href="#i-pay"/></svg></span><span class="row-copy"><span class="row-title">Оплатить услугу</span><span class="row-subtitle" style="display:block">Демонстрационный платёж</span></span><svg class="chevron"><use href="#i-right"/></svg></button><button class="list-row" type="button" data-action="topup"><span class="list-icon peach"><svg><use href="#i-plus"/></svg></span><span class="row-copy"><span class="row-title">Пополнить карту</span><span class="row-subtitle" style="display:block">Демонстрационное пополнение</span></span><svg class="chevron"><use href="#i-right"/></svg></button></div><p class="demo-note">Все операции в прототипе условные. Деньги никуда не отправляются.</p></main>
+        <main class="view" id="history-view" hidden><h1 class="secondary-heading">Операции</h1><p class="secondary-caption">История по картам и счетам</p><div class="list" id="all-history"></div><p class="demo-note">Данные приведены для примера.</p></main>
+        <main class="view" id="profile-view" hidden><h1 class="secondary-heading">Профиль</h1><p class="secondary-caption">Данные для примера</p><div class="list"><div class="list-row"><span class="avatar">А</span><span class="row-copy"><span class="row-title">Алексей</span><span class="row-subtitle" style="display:block">Демонстрационный профиль</span></span></div><button class="list-row" type="button" data-action="details"><span class="list-icon"><svg><use href="#i-doc"/></svg></span><span class="row-copy"><span class="row-title">Реквизиты</span></span><svg class="chevron"><use href="#i-right"/></svg></button></div><p class="demo-note">После обновления страницы изменения сбрасываются.</p></main>
+      </div>
+      <nav class="bottom-nav" aria-label="Основная навигация">
+        <button class="nav-item" type="button" data-view="home" aria-current="page"><svg><use href="#i-home"/></svg>Главная</button>
+        <button class="nav-item" type="button" data-view="payments"><svg><use href="#i-pay"/></svg>Платежи</button>
+        <button class="nav-item" type="button" data-view="history"><svg><use href="#i-clock"/></svg>История</button>
+        <button class="nav-item" type="button" data-view="profile"><svg><use href="#i-user"/></svg>Профиль</button>
+      </nav>
+      <div class="scrim" id="scrim" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" id="sheet"></section></div>
+      <div class="toast" id="toast" hidden role="status"></div>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const screen = $('#screen'), scrim = $('#scrim'), sheet = $('#sheet');
+  const state = { card: 12845050, savings: 5470000, visible: true, view: 'home', transactions: [
+    { title: 'Продукты', when: 'Сегодня, 12:42', amount: -234000, icon: 'shopping', tone: 'peach' },
+    { title: 'Кофейня', when: 'Вчера, 10:16', amount: -32000, icon: 'coffee', tone: 'blue' },
+    { title: 'Пополнение', when: 'Вчера, 09:20', amount: 2000000, icon: 'down', tone: 'mint' }
+  ] };
+  let returnFocus = null;
+  const rub = n => new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n / 100);
+  const safe = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const shown = n => state.visible ? `${rub(n)} ₽` : '•••• ₽';
+  function render() {
+    $('[data-amount="total"]').textContent = state.visible ? rub(state.card + state.savings) : '••••';
+    $('[data-amount="card"]').textContent = shown(state.card);
+    $('[data-amount="savings"]').textContent = shown(state.savings);
+    const visibility = $('[data-action="visibility"]');
+    visibility.setAttribute('aria-label', state.visible ? 'Скрыть суммы' : 'Показать суммы');
+    visibility.querySelector('use').setAttribute('href', state.visible ? '#i-eye' : '#i-eye-off');
+    const rows = state.transactions.map((item, index) => `<button class="list-row" type="button" data-tx="${index}"><span class="list-icon ${item.tone}"><svg aria-hidden="true"><use href="#i-${item.icon}"></use></svg></span><span class="row-copy"><span class="row-title">${safe(item.title)}</span><span class="row-subtitle" style="display:block">${safe(item.when)}</span></span><span class="row-amount ${item.amount > 0 ? 'incoming' : ''}">${state.visible ? `${item.amount > 0 ? '+' : '−'}${rub(Math.abs(item.amount))} ₽` : '•••• ₽'}</span></button>`);
+    $('#home-history').innerHTML = rows.slice(0, 3).join('');
+    $('#all-history').innerHTML = rows.join('');
+  }
+  function setView(view) {
+    if (!['home', 'payments', 'history', 'profile'].includes(view)) return;
+    state.view = view;
+    ['home','payments','history','profile'].forEach(name => { $(`#${name}-view`).hidden = name !== view; });
+    document.querySelectorAll('.nav-item').forEach(button => {
+      if (button.dataset.view === view) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
+    $('#scroll').scrollTop = 0;
+  }
+  function openSheet(title, content) {
+    if (scrim.hidden) returnFocus = document.activeElement;
+    sheet.innerHTML = `<div class="grabber" aria-hidden="true"></div><div class="sheet-head"><h2 id="sheet-title">${safe(title)}</h2><button class="sheet-close" type="button" data-close aria-label="Закрыть"><svg><use href="#i-close"></use></svg></button></div>${content}`;
+    scrim.hidden = false;
+    sheet.querySelector('[data-close]').focus();
+  }
+  function closeSheet() {
+    scrim.hidden = true;
+    sheet.innerHTML = '';
+    if (returnFocus && returnFocus.isConnected) returnFocus.focus();
+  }
+  const note = '<p class="sheet-copy">Демо-режим: операция не связана с реальным банком.</p>';
+  function operation(kind) {
+    const configs = {
+      transfer: {title:'Перевод', label:'Получатель', placeholder:'Например, Анна', button:'Продолжить'},
+      pay: {title:'Оплата', label:'Услуга', placeholder:'Например, мобильная связь', button:'Продолжить'},
+      topup: {title:'Пополнение карты', label:'Источник', placeholder:'Например, другая карта', button:'Продолжить'}
+    };
+    const c = configs[kind];
+    openSheet(c.title, `${note}<form id="operation-form" data-kind="${kind}" novalidate><label class="field"><span>${c.label}</span><input name="recipient" type="text" maxlength="60" autocomplete="off" placeholder="${c.placeholder}"></label><label class="field"><span>Сумма, ₽</span><input name="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"></label><p class="error" role="alert" id="form-error"></p><button class="primary" type="submit">${c.button}</button></form>`);
+  }
+  function confirmation(kind, recipient, cents) {
+    const titles = { transfer: 'Проверьте перевод', pay: 'Проверьте платёж', topup: 'Проверьте пополнение' };
+    const labels = { transfer: 'Получатель', pay: 'Услуга', topup: 'Источник' };
+    const verbs = { transfer:'Подтвердить перевод', pay:'Подтвердить оплату', topup:'Подтвердить пополнение' };
+    openSheet(titles[kind], `${note}<div class="detail"><div class="detail-row"><span>${labels[kind]}</span><strong>${safe(recipient)}</strong></div><div class="detail-row"><span>Сумма</span><strong>${rub(cents)} ₽</strong></div><div class="detail-row"><span>Карта</span><strong>•• 8248</strong></div></div><button class="primary" type="button" id="confirm-operation">${verbs[kind]}</button><button class="secondary" type="button" data-close>Отмена</button>`);
+    $('#confirm-operation').addEventListener('click', () => {
+      state.card += kind === 'topup' ? cents : -cents;
+      state.transactions.unshift({title:kind === 'transfer' ? `Перевод: ${recipient}` : kind === 'pay' ? recipient : 'Пополнение',when:'Только что',amount:kind === 'topup' ? cents : -cents,icon:kind === 'topup' ? 'down' : 'transfer',tone:kind === 'topup' ? 'mint' : 'blue'});
+      render();
+      openSheet('Готово', `<p class="sheet-copy">Демонстрационная операция выполнена. Реального движения денег нет.</p><div class="success-mark"><svg><use href="#i-check"></use></svg></div><button class="primary" type="button" data-close>Понятно</button>`);
+    }, {once:true});
+  }
+  function details(kind) {
+    const isCard = kind === 'account-card';
+    const title = isCard ? 'Дебетовая карта' : 'Накопительный счёт';
+    const value = isCard ? state.card : state.savings;
+    openSheet(title, `<p class="sheet-copy">Демонстрационные данные</p><div class="detail"><div class="detail-row"><span>Баланс</span><strong>${shown(value)}</strong></div><div class="detail-row"><span>${isCard ? 'Номер карты' : 'Счёт'}</span><strong>•• ${isCard ? '8248' : '7012'}</strong></div></div><button class="primary" type="button" data-close>Закрыть</button>`);
+  }
+  function openTransaction(index) {
+    const item = state.transactions[index]; if (!item) return;
+    openSheet(item.title, `<p class="sheet-copy">Демонстрационная операция</p><div class="detail"><div class="detail-row"><span>Сумма</span><strong>${state.visible ? `${item.amount > 0 ? '+' : '−'}${rub(Math.abs(item.amount))} ₽` : '•••• ₽'}</strong></div><div class="detail-row"><span>Дата</span><strong>${safe(item.when)}</strong></div><div class="detail-row"><span>Карта</span><strong>•• 8248</strong></div></div><button class="primary" type="button" data-close>Закрыть</button>`);
+  }
+  document.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (event.target === scrim || button?.hasAttribute('data-close')) { closeSheet(); return; }
+    if (!button) return;
+    if (button.dataset.conceptButton) {
+      screen.dataset.concept = button.dataset.conceptButton;
+      document.querySelectorAll('[data-concept-button]').forEach(el => el.setAttribute('aria-pressed', String(el === button)));
+      $('#scroll').scrollTop = 0;
+    }
+    if (button.dataset.view) setView(button.dataset.view);
+    if (button.dataset.tx !== undefined) openTransaction(Number(button.dataset.tx));
+    switch (button.dataset.action) {
+      case 'visibility': state.visible = !state.visible; render(); break;
+      case 'transfer': case 'pay': case 'topup': operation(button.dataset.action); break;
+      case 'account-card': case 'account-savings': details(button.dataset.action); break;
+      case 'notifications': openSheet('Уведомления', '<p class="sheet-copy">Новых уведомлений нет.</p><button class="primary" type="button" data-close>Понятно</button>'); break;
+      case 'details': openSheet('Реквизиты', '<p class="sheet-copy">В этом прототипе реквизиты не подключены.</p><button class="primary" type="button" data-close>Понятно</button>'); break;
+    }
+  });
+  document.addEventListener('submit', event => {
+    if (event.target.id !== 'operation-form') return;
+    event.preventDefault();
+    const form = event.target, kind = form.dataset.kind, recipient = form.elements.recipient.value.trim();
+    const raw = form.elements.amount.value.trim().replace(/\s/g, '').replace(',', '.');
+    const error = $('#form-error');
+    if (!recipient) { error.textContent = 'Заполните поле выше.'; form.elements.recipient.focus(); return; }
+    if (!/^\d+(?:\.\d{1,2})?$/.test(raw)) { error.textContent = 'Введите сумму, например 1500 или 1500,50.'; form.elements.amount.focus(); return; }
+    const cents = Math.round(Number(raw) * 100);
+    if (!Number.isSafeInteger(cents) || cents <= 0 || cents > 100000000000) { error.textContent = 'Введите сумму больше нуля.'; form.elements.amount.focus(); return; }
+    if (kind !== 'topup' && cents > state.card) { error.textContent = 'Недостаточно средств на карте.'; form.elements.amount.focus(); return; }
+    confirmation(kind, recipient, cents);
+  });
+  document.addEventListener('keydown', event => {
+    if (scrim.hidden) return;
+    if (event.key === 'Escape') { event.preventDefault(); closeSheet(); }
+    if (event.key === 'Tab') {
+      const focusable = [...sheet.querySelectorAll('button,input')].filter(el => !el.disabled);
+      if (!focusable.length) return;
+      if (event.shiftKey && document.activeElement === focusable[0]) { event.preventDefault(); focusable[focusable.length-1].focus(); }
+      else if (!event.shiftKey && document.activeElement === focusable[focusable.length-1]) { event.preventDefault(); focusable[0].focus(); }
+    }
+  });
+  render();
+})();
+</script>
+</body>
+</html>
